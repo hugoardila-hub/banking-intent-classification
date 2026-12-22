@@ -7,9 +7,9 @@ Classifying customer support messages into 77 banking intents, so each request c
 | Model (test set) | Accuracy | Macro F1 |
 |---|---|---|
 | TF-IDF + Logistic Regression (baseline) | 0.897 | 0.897 |
-| **DistilBERT (fine-tuned)** | **0.926** | **0.926** |
+| **DistilBERT (fine-tuned)** | **0.925** | **0.925** |
 
-- DistilBERT misclassifies 7.4% of test messages versus 10.3% for the baseline: **28% fewer errors**, the same relative gain seen on the validation set.
+- DistilBERT misclassifies 7.5% of test messages versus 10.3% for the baseline: **27% fewer errors**, consistent with the gain on the validation set.
 - The hardest intents aren't the rarest ones, but the ones that **describe the same situation without a distinguishing keyword**, such as pending vs. delayed transfers, or *why* vs. *how* to verify an identity.
 - Most remaining errors stay **within the same topic**, and part of them come from genuinely ambiguous messages or questionable labels.
 
@@ -37,13 +37,13 @@ The dataset is downloaded automatically from the Hugging Face Hub when running t
 | Model (validation set) | Accuracy | Macro F1 |
 |---|---|---|
 | TF-IDF + Logistic Regression | 0.876 | 0.872 |
-| DistilBERT | 0.911 | 0.913 |
+| DistilBERT | 0.917 | 0.916 |
 
 ## Key Findings
 
 - **Keywords separate many intents.** Related intents like `card_not_working`, `virtual_card_not_working` and `contactless_not_working` are mostly told apart by single words, which is why a keyword-based baseline already reaches ~0.90 accuracy. Bigrams didn't improve it.
 - **A hypothesis that didn't hold.** I expected the rarest intents to be the hardest. They weren't: their distinctive keywords make them easy even with few examples.
-- **The real difficulty is semantic overlap.** The worst intents form clusters around transfers, identity verification and card delivery, where messages like "my transfer hasn't arrived" fit several labels.
+- **The real difficulty is semantic overlap.** The worst intents form clusters around transfers, top-ups, identity verification and card delivery, where messages like "my transfer hasn't arrived" fit several labels.
 - **There's a ceiling.** Reviewing errors by hand, some were clear model mistakes, but others were ambiguous messages or labels I'd question, so measured accuracy slightly understates real performance.
 
 ## Training Details
@@ -58,8 +58,11 @@ The dataset is downloaded automatically from the Hugging Face Hub when running t
 | Weight decay | 0.01 |
 | Mixed precision | fp16 |
 | Hardware | NVIDIA RTX 4050 Laptop GPU |
+| Random seed | 42 |
 
-Validation F1 plateaued around epoch 5. After that, training loss kept falling while validation loss rose slightly, a sign of mild overfitting that didn't hurt F1.
+Validation loss reached its minimum at epoch 5. After that, training loss kept falling while validation loss rose slightly, a sign of mild overfitting, but validation F1 kept edging up to 0.916 at epoch 8.
+
+Results come from a single run with a fixed seed. Transformer training on GPU isn't fully deterministic, so re-running may shift the metrics slightly, typically in the third decimal.
 
 ## Repository Structure
 
